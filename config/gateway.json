@@ -1,0 +1,60 @@
+{
+    "gateway":  {
+                    "port":  3000,
+                    "adminPort":  3001
+                },
+    "routes":  [
+                   {
+                       "id":  "route-1",
+                       "path":  "/api/users",
+                       "target":  "http://localhost:8081",
+                       "stripPrefix":  true,
+                       "headers":  {
+                                       "X-Gateway-Id":  "api-gateway"
+                                   }
+                   },
+                   {
+                       "id":  "route-2",
+                       "path":  "/api/orders",
+                       "target":  "http://localhost:8082",
+                       "stripPrefix":  true,
+                       "headers":  {
+                                       "X-Gateway-Id":  "api-gateway"
+                                   }
+                   }
+               ],
+    "auth":  {
+                 "enabled":  true,
+                 "headerName":  "X-API-Key",
+                 "apiKeys":  [
+                                 {
+                                     "key":  "test-key-123",
+                                     "caller":  "test-caller",
+                                     "enabled":  true
+                                 }
+                             ]
+             },
+    "rateLimit":  {
+                      "enabled":  true,
+                      "windowMs":  60000,
+                      "maxRequests":  100,
+                      "perApiKey":  true
+                  },
+    "cache":  {
+                  "enabled":  true,
+                  "defaultTtl":  30000,
+                  "endpoints":  [
+                                    {
+                                        "path":  "/api/users",
+                                        "ttl":  60000,
+                                        "methods":  [
+                                                        "GET"
+                                                    ]
+                                    }
+                                ]
+              },
+    "logging":  {
+                    "enabled":  true,
+                    "format":  "combined"
+                }
+}

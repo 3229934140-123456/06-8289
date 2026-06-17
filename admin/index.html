@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Gateway Admin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f5f7fa;
+            color: #303133;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 4px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            overflow: hidden;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 16px 24px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+            color: #606266;
+        }
+        
+        .tab:hover {
+            background: #f5f7fa;
+        }
+        
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .section-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #5a6fd8;
+        }
+        
+        .btn-danger {
+            background: #f56c6c;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #e64242;
+        }
+        
+        .btn-warning {
+            background: #e6a23c;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background: #d48806;
+        }
+        
+        .btn-success {
+            background: #67c23a;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #529b2e;
+        }
+        
+        .btn-small {
+            padding: 4px 12px;
+            font-size: 12px;
+        }
+        
+        .btn + .btn {
+            margin-left: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #ebeef5;
+        }
+        
+        th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #606266;
+            font-size: 14px;
+        }
+        
+        tr:hover {
+            background: #f5f7fa;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #f0f9eb;
+            color: #67c23a;
+        }
+        
+        .status-disabled {
+            background: #fef0f0;
+            color: #f56c6c;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            width: 500px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .modal-close {
+            cursor: pointer;
+            font-size: 24px;
+            color: #909399;
+        }
+        
+        .modal-close:hover {
+            color: #606266;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #606266;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .form-group .hint {
+            font-size: 12px;
+            color: #909399;
+            margin-top: 4px;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 16px;
+        }
+        
+        .form-row .form-group {
+            flex: 1;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+        }
+        
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 24px;
+        }
+        
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 4px;
+            color: white;
+            font-size: 14px;
+            z-index: 2000;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .toast.success {
+            background: #67c23a;
+        }
+        
+        .toast.error {
+            background: #f56c6c;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        
+        .stat-card .value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .stat-card .label {
+            font-size: 14px;
+            color: #909399;
+            margin-top: 4px;
+        }
+        
+        .json-editor {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            min-height: 300px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #909399;
+        }
+        
+        .empty-state svg {
+            width: 64px;
+            height: 64px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>API Gateway Admin</h1>
+        <div class="subtitle">HTTP API 网关管理控制台</div>
+    </div>
+    
+    <div class="container">
+        <div class="tabs">
+            <div class="tab active" data-tab="overview">概览</div>
+            <div class="tab" data-tab="routes">路由管理</div>
+            <div class="tab" data-tab="apikeys">API Key</div>
+            <div class="tab" data-tab="ratelimit">限流配置</div>
+            <div class="tab" data-tab="cache">缓存管理</div>
+            <div class="tab" data-tab="config">配置文件</div>
+        </div>
+        
+        <div class="tab-content active" id="tab-overview">
+            <div class="section-header">
+                <h2>系统概览</h2>
+            </div>
+            <div class="stats-grid" id="statsGrid">
+            </div>
+        </div>
+        
+        <div class="tab-content" id="tab-routes">
+            <div class="section-header">
+                <h2>路由管理</h2>
+                <button class="btn btn-primary" onclick="showRouteModal()">+ 添加路由</button>
+            </div>
+            <table id="routesTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>路径</th>
+                        <th>目标服务</th>
+                        <th>前缀去除</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="tab-apikeys">
+            <div class="section-header">
+                <h2>API Key 管理</h2>
+                <button class="btn btn-primary" onclick="showApiKeyModal()">+ 添加 Key</button>
+            </div>
+            <table id="apiKeysTable">
+                <thead>
+                    <tr>
+                        <th>Key</th>
+                        <th>调用方</th>
+                        <th>状态</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="tab-ratelimit">
+            <div class="section-header">
+                <h2>限流配置</h2>
+            </div>
+            <div style="max-width: 400px;">
+                <div class="form-group">
+                    <label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="rlEnabled">
+                            <span>启用限流</span>
+                        </div>
+                    </label>
+                </div>
+                <div class="form-group">
+                    <label>时间窗口 (毫秒)</label>
+                    <input type="number" id="rlWindowMs" value="60000">
+                    <div class="hint">默认 60000ms = 1分钟</div>
+                </div>
+                <div class="form-group">
+                    <label>最大请求数</label>
+                    <input type="number" id="rlMaxRequests" value="100">
+                    <div class="hint">每个时间窗口内的最大请求数</div>
+                </div>
+                <div class="form-group">
+                    <label>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="rlPerApiKey" checked>
+                            <span>按 API Key 独立计数</span>
+                        </div>
+                    </label>
+                </div>
+                <button class="btn btn-primary" onclick="saveRateLimit()">保存配置</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="tab-cache">
+            <div class="section-header">
+                <h2>缓存管理</h2>
+                <div>
+                    <button class="btn btn-warning btn-small" onclick="clearCache()">清空缓存</button>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="value" id="cacheSize">0</div>
+                    <div class="label">缓存条目数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value" id="cacheEndpoints">0</div>
+                    <div class="label">缓存端点</div>
+                </div>
+            </div>
+            
+            <h3 style="margin: 20px 0 16px; font-size: 16px;">缓存端点配置</h3>
+            <table id="cacheEndpointsTable">
+                <thead>
+                    <tr>
+                        <th>路径</th>
+                        <th>方法</th>
+                        <th>TTL (秒)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="tab-config">
+            <div class="section-header">
+                <h2>配置文件</h2>
+                <button class="btn btn-primary" onclick="saveConfig()">保存配置</button>
+            </div>
+            <div class="form-group">
+                <textarea class="json-editor" id="configEditor"></textarea>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="routeModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="routeModalTitle">添加路由</h3>
+                <span class="modal-close" onclick="closeModal('routeModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>路径前缀</label>
+                <input type="text" id="routePath" placeholder="例如: /api/users">
+            </div>
+            <div class="form-group">
+                <label>目标服务地址</label>
+                <input type="text" id="routeTarget" placeholder="例如: http://localhost:8081">
+            </div>
+            <div class="form-group">
+                <label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="routeStripPrefix" checked>
+                        <span>去除路径前缀</span>
+                    </div>
+                </label>
+            </div>
+            <div class="form-group">
+                <label>注入请求头 (JSON格式)</label>
+                <textarea id="routeHeaders" rows="3" placeholder='{"X-Custom": "value"}'></textarea>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('routeModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveRoute()">保存</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="apiKeyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>添加 API Key</h3>
+                <span class="modal-close" onclick="closeModal('apiKeyModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>API Key</label>
+                <input type="text" id="apiKeyValue" placeholder="输入或自动生成">
+                <button class="btn btn-small" style="margin-top: 8px;" onclick="generateApiKey()">自动生成</button>
+            </div>
+            <div class="form-group">
+                <label>调用方名称</label>
+                <input type="text" id="apiKeyCaller" placeholder="例如: web-frontend, mobile-app">
+            </div>
+            <div class="form-group">
+                <label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="apiKeyEnabled" checked>
+                        <span>启用</span>
+                    </div>
+                </label>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeModal('apiKeyModal')">取消</button>
+                <button class="btn btn-primary" onclick="saveApiKey()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/admin';
+        let currentConfig = null;
+        let editingRouteId = null;
+        
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        async function apiCall(path, options = {}) {
+            try {
+                const res = await fetch(API_BASE + path, {
+                    headers: { 'Content-Type': 'application/json' },
+                    ...options
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    throw new Error(data.message || '请求失败');
+                }
+                return data.data;
+            } catch (err) {
+                showToast(err.message, 'error');
+                throw err;
+            }
+        }
+        
+        async function loadOverview() {
+            const status = await apiCall('/status');
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="value">${status.routes}</div>
+                    <div class="label">路由数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">${status.apiKeys}</div>
+                    <div class="label">API Key 数量</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">${status.authEnabled ? '已启用' : '已禁用'}</div>
+                    <div class="label">鉴权</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">${status.rateLimitEnabled ? '已启用' : '已禁用'}</div>
+                    <div class="label">限流</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">${status.cacheEnabled ? '已启用' : '已禁用'}</div>
+                    <div class="label">缓存</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">${status.gatewayPort}</div>
+                    <div class="label">网关端口</div>
+                </div>
+            `;
+        }
+        
+        async function loadRoutes() {
+            const routes = await apiCall('/routes');
+            const tbody = document.querySelector('#routesTable tbody');
+            tbody.innerHTML = routes.map(route => `
+                <tr>
+                    <td>${route.id}</td>
+                    <td><code>${route.path}</code></td>
+                    <td>${route.target}</td>
+                    <td>${route.stripPrefix ? '是' : '否'}</td>
+                    <td>
+                        <button class="btn btn-small" onclick="editRoute('${route.id}')">编辑</button>
+                        <button class="btn btn-danger btn-small" onclick="deleteRoute('${route.id}')">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadApiKeys() {
+            const apiKeys = await apiCall('/apikeys');
+            const tbody = document.querySelector('#apiKeysTable tbody');
+            tbody.innerHTML = apiKeys.map(key => `
+                <tr>
+                    <td><code>${key.key.substring(0, 8)}...${key.key.substring(key.key.length - 4)}</code></td>
+                    <td>${key.caller}</td>
+                    <td>
+                        <span class="status-badge ${key.enabled ? 'status-active' : 'status-disabled'}">
+                            ${key.enabled ? '正常' : '已吊销'}
+                        </span>
+                    </td>
+                    <td>
+                        ${key.enabled 
+                            ? `<button class="btn btn-warning btn-small" onclick="revokeKey('${key.key}')">吊销</button>`
+                            : `<button class="btn btn-success btn-small" onclick="enableKey('${key.key}')">启用</button>`
+                        }
+                        <button class="btn btn-danger btn-small" onclick="deleteApiKey('${key.key}')">删除</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadRateLimit() {
+            const config = await apiCall('/ratelimit');
+            document.getElementById('rlEnabled').checked = config.enabled !== false;
+            document.getElementById('rlWindowMs').value = config.windowMs || 60000;
+            document.getElementById('rlMaxRequests').value = config.maxRequests || 100;
+            document.getElementById('rlPerApiKey').checked = config.perApiKey !== false;
+        }
+        
+        async function loadCache() {
+            const data = await apiCall('/cache');
+            document.getElementById('cacheSize').textContent = data.stats.size || 0;
+            document.getElementById('cacheEndpoints').textContent = data.stats.endpoints || 0;
+            
+            const endpoints = data.config.endpoints || [];
+            const tbody = document.querySelector('#cacheEndpointsTable tbody');
+            tbody.innerHTML = endpoints.map(ep => `
+                <tr>
+                    <td><code>${ep.path}</code></td>
+                    <td>${(ep.methods || []).join(', ') || 'ALL'}</td>
+                    <td>${Math.round((ep.ttl || 30000) / 1000)}s</td>
+                </tr>
+            `).join('');
+        }
+        
+        async function loadConfigEditor() {
+            const config = await apiCall('/config');
+            currentConfig = config;
+            document.getElementById('configEditor').value = JSON.stringify(config, null, 2);
+        }
+        
+        async function saveRateLimit() {
+            const config = {
+                enabled: document.getElementById('rlEnabled').checked,
+                windowMs: parseInt(document.getElementById('rlWindowMs').value),
+                maxRequests: parseInt(document.getElementById('rlMaxRequests').value),
+                perApiKey: document.getElementById('rlPerApiKey').checked
+            };
+            
+            await apiCall('/ratelimit', {
+                method: 'PUT',
+                body: JSON.stringify(config)
+            });
+            
+            showToast('限流配置已保存');
+            loadOverview();
+        }
+        
+        async function clearCache() {
+            if (!confirm('确定要清空所有缓存吗？')) return;
+            await apiCall('/cache/clear', { method: 'POST' });
+            showToast('缓存已清空');
+            loadCache();
+        }
+        
+        async function saveConfig() {
+            try {
+                const config = JSON.parse(document.getElementById('configEditor').value);
+                await apiCall('/config', {
+                    method: 'PUT',
+                    body: JSON.stringify(config)
+                });
+                showToast('配置已保存');
+                loadAll();
+            } catch (err) {
+                showToast('JSON 格式错误: ' + err.message, 'error');
+            }
+        }
+        
+        function showRouteModal(routeId = null) {
+            editingRouteId = routeId;
+            document.getElementById('routeModalTitle').textContent = routeId ? '编辑路由' : '添加路由';
+            
+            if (routeId) {
+                const routes = currentConfig.routes || [];
+                const route = routes.find(r => r.id === routeId);
+                if (route) {
+                    document.getElementById('routePath').value = route.path;
+                    document.getElementById('routeTarget').value = route.target;
+                    document.getElementById('routeStripPrefix').checked = route.stripPrefix;
+                    document.getElementById('routeHeaders').value = JSON.stringify(route.headers || {}, null, 2);
+                }
+            } else {
+                document.getElementById('routePath').value = '';
+                document.getElementById('routeTarget').value = '';
+                document.getElementById('routeStripPrefix').checked = true;
+                document.getElementById('routeHeaders').value = '';
+            }
+            
+            document.getElementById('routeModal').classList.add('active');
+        }
+        
+        async function saveRoute() {
+            const path = document.getElementById('routePath').value.trim();
+            const target = document.getElementById('routeTarget').value.trim();
+            const stripPrefix = document.getElementById('routeStripPrefix').checked;
+            let headers = {};
+            
+            try {
+                const headersStr = document.getElementById('routeHeaders').value.trim();
+                if (headersStr) {
+                    headers = JSON.parse(headersStr);
+                }
+            } catch (err) {
+                showToast('请求头 JSON 格式错误', 'error');
+                return;
+            }
+            
+            if (!path || !target) {
+                showToast('路径和目标地址不能为空', 'error');
+                return;
+            }
+            
+            if (editingRouteId) {
+                await apiCall(`/routes/${editingRouteId}`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ path, target, stripPrefix, headers })
+                });
+                showToast('路由已更新');
+            } else {
+                await apiCall('/routes', {
+                    method: 'POST',
+                    body: JSON.stringify({ path, target, stripPrefix, headers })
+                });
+                showToast('路由已添加');
+            }
+            
+            closeModal('routeModal');
+            loadAll();
+        }
+        
+        function editRoute(routeId) {
+            showRouteModal(routeId);
+        }
+        
+        async function deleteRoute(routeId) {
+            if (!confirm('确定要删除这条路由吗？')) return;
+            await apiCall(`/routes/${routeId}`, { method: 'DELETE' });
+            showToast('路由已删除');
+            loadAll();
+        }
+        
+        function showApiKeyModal() {
+            document.getElementById('apiKeyValue').value = '';
+            document.getElementById('apiKeyCaller').value = '';
+            document.getElementById('apiKeyEnabled').checked = true;
+            document.getElementById('apiKeyModal').classList.add('active');
+        }
+        
+        function generateApiKey() {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let key = '';
+            for (let i = 0; i < 32; i++) {
+                key += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('apiKeyValue').value = key;
+        }
+        
+        async function saveApiKey() {
+            const key = document.getElementById('apiKeyValue').value.trim();
+            const caller = document.getElementById('apiKeyCaller').value.trim();
+            const enabled = document.getElementById('apiKeyEnabled').checked;
+            
+            if (!key || !caller) {
+                showToast('Key 和调用方名称不能为空', 'error');
+                return;
+            }
+            
+            await apiCall('/apikeys', {
+                method: 'POST',
+                body: JSON.stringify({ key, caller, enabled })
+            });
+            
+            showToast('API Key 已添加');
+            closeModal('apiKeyModal');
+            loadAll();
+        }
+        
+        async function revokeKey(key) {
+            if (!confirm('确定要吊销此 API Key 吗？')) return;
+            await apiCall(`/apikeys/${key}/revoke`, { method: 'POST' });
+            showToast('API Key 已吊销');
+            loadAll();
+        }
+        
+        async function enableKey(key) {
+            await apiCall(`/apikeys/${key}/enable`, { method: 'POST' });
+            showToast('API Key 已启用');
+            loadAll();
+        }
+        
+        async function deleteApiKey(key) {
+            if (!confirm('确定要删除此 API Key 吗？')) return;
+            await apiCall(`/apikeys/${key}`, { method: 'DELETE' });
+            showToast('API Key 已删除');
+            loadAll();
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+        
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            document.querySelector(`.tab[data-tab="${tabName}"]`).classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            
+            loadTabData(tabName);
+        }
+        
+        function loadTabData(tabName) {
+            switch(tabName) {
+                case 'overview': loadOverview(); break;
+                case 'routes': loadRoutes(); break;
+                case 'apikeys': loadApiKeys(); break;
+                case 'ratelimit': loadRateLimit(); break;
+                case 'cache': loadCache(); break;
+                case 'config': loadConfigEditor(); break;
+            }
+        }
+        
+        function loadAll() {
+            loadOverview();
+            loadRoutes();
+            loadApiKeys();
+            loadRateLimit();
+            loadCache();
+            loadConfigEditor();
+        }
+        
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                switchTab(tab.dataset.tab);
+            });
+        });
+        
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+        });
+        
+        loadAll();
+    </script>
+</body>
+</html>
